@@ -1,0 +1,36 @@
+name: Release
+# Every push to main: fingerprint the game, build the Android app with it inside, put both on the public page.
+on: { push: { branches: [main] }, workflow_dispatch: {} }
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: release, cancel-in-progress: false }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.out.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: Fingerprint
+        run: |
+          cp -r site _site
+          python3 tools/stamp.py _site "${{ steps.pages.outputs.base_url }}" "$(cat VERSION).${{ github.run_number }}" "${{ github.run_number }}"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Android app
+        # the link to play must go out even when the Android build has a bad day
+        continue-on-error: true
+        env: { KEY_B64: '${{ secrets.KEYSTORE_B64 }}', KEY_PASS: '${{ secrets.KEYSTORE_PASSWORD }}' }
+        run: |
+          export KEYSTORE="$RUNNER_TEMP/app.jks" KEY_ALIAS=ironknuckle
+          if [ -n "$KEY_B64" ]; then echo "$KEY_B64" | base64 -d > "$KEYSTORE"; export KEYSTORE_PASSWORD="$KEY_PASS"
+          else echo "::warning::No signing key saved: this APK cannot be installed over one from another run"; export KEYSTORE_PASSWORD="$(openssl rand -hex 16)"
+            keytool -genkeypair -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASSWORD" -alias ironknuckle -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=Iron Knuckle"; fi
+          cd android && gradle --no-daemon :app:assembleRelease -Pwww="$GITHUB_WORKSPACE/_site" -Psite="${{ steps.pages.outputs.base_url }}/" -Pbuild="${{ github.run_number }}" -Pname="$(cat ../VERSION).${{ github.run_number }}"
+          cp app/build/outputs/apk/release/app-release.apk ../_site/iron-knuckle.apk
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - uses: actions/deploy-pages@v4
+        id: out

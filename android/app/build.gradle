@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+def prop = { k, d -> project.hasProperty(k) ? project.property(k).toString() : d }
+android {
+    namespace 'my.adamdpadam.ironknuckle'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'my.adamdpadam.ironknuckle'
+        minSdk 24
+        targetSdk 35
+        versionCode prop('build', '1').toInteger()
+        versionName prop('name', '1.0')
+        buildConfigField 'String', 'SITE', "\"${prop('site', '')}\""   // where new versions are looked for
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = [prop('www', '../../site')] } }
+    androidResources { noCompress 'glb', 'mp3', 'webp', 'woff2' }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE') ?: 'none.jks')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias System.getenv('KEY_ALIAS') ?: 'ironknuckle'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+}
