@@ -21,6 +21,9 @@ Robot dan besi
   "100 CC0 SFX", "100 CC0 SFX #2", "100 CC0 metal and wood SFX", "75 CC0 breaking / falling / hit sfx", "80 CC0 RPG SFX" oleh rubberduck (opengameart.org)
   "Fantasy Weapons and Apparel SFX Library" oleh Jan Schupke, "37 hits/punches" oleh Independent.nu, rakaman pedang Still North Media (opengameart.org)
   "Impact Sounds" oleh Kenney                        https://kenney.nl/assets/impact-sounds
+  "Sci-fi Sounds", "RPG Audio" oleh Kenney           https://kenney.nl/assets
+  "100 CC0 SFX", "100 CC0 metal and wood SFX", "80 CC0 RPG SFX" (hentaman, retak, api) oleh rubberduck, melalui https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds
+  "Micro Pack - Organic Wooshes" oleh Ben Burnes     https://abstractionmusic.com
 Suara
   "Voiceover Pack: Fighter" oleh Kenney              https://kenney.nl/assets/voiceover-pack-fighter
   "Male Grunt/Yelling sounds" oleh HaelDB            https://opengameart.org/content/male-gruntyelling-sounds
