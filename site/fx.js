@@ -72,10 +72,10 @@ export function makeFx(R,S,calm){
   bolts(p,s,n=1,c=BLUE){for(let i=0;i<n;i++)add({k:4,p,s0:s,s1:s*1.15,L:rr(.06,.13),c,a:.9,f:R0()*4|0})},
   flame(p,s,c=HOT,L_=.55,v=[0,1.6,0]){add({k:2,p:[p[0],p[1]+s*.72,p[2]],v,r:rr(-.12,.12),s0:s*.7,s1:s*1.12,L:L_,c,a:.8,f:R0()*32,fps:46})},
   done(){gl.invalidateFramebuffer(gl.DRAW_FRAMEBUFFER,spent)},
- lamps(on){lt[0].visible=lt[1].visible=on},
+ lamps(on){lt[0].visible=lt[1].visible=true},
   hold(i,p,c,v){const l=lt[1];l.position.set(...p);l.color.setRGB(...c);l.intensity+=(v-l.intensity)*.3},rest(){lt[1].intensity*=.85},
   clear(){sp.length=0;for(const s of sk)s.l=0;for(const h of ch)h.l=0;tr.clear();lt[0].intensity=lt[1].intensity=0;pull=fl=0;sh.forEach(s=>s.t=9)},
-  update(dt,frozen,eye){lt[0].intensity*=Math.exp(-(lt[0].d||9)*dt);if(lt[0].intensity<1)lt[0].intensity=0;pull*=Math.exp(-9*dt);fl*=Math.exp(-13*dt);for(const s of sh)s.t+=dt;{const on=lt[0].intensity>1||lt[1].intensity>1;lt[0].visible=lt[1].visible=on}
+  update(dt,frozen,eye){lt[0].intensity*=Math.exp(-(lt[0].d||9)*dt);if(lt[0].intensity<1)lt[0].intensity=0;pull*=Math.exp(-9*dt);fl*=Math.exp(-13*dt);for(const s of sh)s.t+=dt;{const on=lt[0].intensity>1||lt[1].intensity>1;lt[0].visible=lt[1].visible=true}
    for(let i=sp.length-1;i>=0;i--){const s=sp[i];s.t+=dt;if(s.t>=s.L)sp.splice(i,1)}let n=0;const[A,B,C]=SP.A;for(const ps of[1,0])for(const s of sp){if((s.k===1)!==!!ps||s.t<0)continue;const k=s.t/s.L,e=1-(1-k)**3,D=Math.exp(-s.dr*dt);for(let j=0;j<3;j++)s.v[j]*=D;s.p=[s.p[0]+s.v[0]*dt,s.p[1]+s.v[1]*dt,s.p[2]+s.v[2]*dt];const f=s.k<2?k*31:s.k===2?s.f+s.t*s.fps:s.f,al=s.k===1?s.a*Math.min(1,k*9)*(1-k)**1.3:s.k===0?s.a*(1-k)**.6:s.k===2?s.a*Math.min(1,k*5)*(1-k)**.8:s.a*(1-k)**1.4;
      A.setXYZW(n,...s.p,s.s0+(s.s1-s.s0)*e);B.setXYZW(n,s.r+s.w*s.t,s.k,f,0);C.setXYZW(n,...s.c,al);n++}SP.g.instanceCount=n;SP.m.visible=n>0;A.needsUpdate=B.needsUpdate=C.needsUpdate=true;
    n=0;const[a,b,c]=SK.A;for(const s of sk){if(s.l<=0)continue;s.l-=dt;const D=Math.exp(-s.dr*dt);s.a*=D;s.b=s.b*D-s.g*dt;s.c*=D;s.x+=s.a*dt;s.y+=s.b*dt;s.z+=s.c*dt;if(s.y<.05){s.y=.05;s.b=Math.abs(s.b)*rr(.25,.5);s.a*=.7;s.c*=.7}const h=cl(s.l/s.L,0,1),k=.026;a.setXYZW(n,s.x,s.y,s.z,h);b.setXYZW(n,s.a*k,s.b*k,s.c*k,s.w);c.setXYZW(n,...s.k,1);n++}SK.g.instanceCount=n;SK.m.visible=n>0;a.needsUpdate=b.needsUpdate=c.needsUpdate=true;
