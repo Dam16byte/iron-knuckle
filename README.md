@@ -1,6 +1,6 @@
 # Iron Knuckle
 
-Game lawan 3D. Shwe Tha lawan Mahakan.
+Game lawan 3D. Pilih Shwe Tha, Mahakan atau Belang.
 
 - `site/` game dan versi web yang boleh dipasang
 - `android/` app Android: game ada di dalam, dan ia ambil versi baru dari laman awam

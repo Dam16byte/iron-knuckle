@@ -8,7 +8,7 @@ def once(a,b,n=1):
     global h
     h,k=re.subn(a,lambda m:b,h,flags=re.S);assert k==n,(a,k)
 font=lambda n,w:f"@font-face{{font-family:'{n}';font-weight:{w};font-display:swap;src:url(fonts/{n.replace(' ','')}-{w}.woff2) format('woff2')}}"
-D='Game lawan 3D: Shwe Tha lawan Mahakan. Main terus atau pasang sebagai app.'
+D='Game lawan 3D: Shwe Tha, Mahakan dan Belang. Main terus atau pasang sebagai app.'
 once(r'<meta name="claude:search"[^>]*>\n?',f'''<meta name="description" content="{D}">
 <meta property="og:title" content="Iron Knuckle"><meta property="og:description" content="{D}"><meta property="og:type" content="website"><meta property="og:url" content="__BASE__"><meta property="og:image" content="__BASE__share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#07090d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Iron Knuckle">
