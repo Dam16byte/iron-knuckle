@@ -13,7 +13,7 @@ once(r'<meta name="claude:search"[^>]*>\n?',f'''<meta name="description" content
 <meta property="og:title" content="Iron Knuckle"><meta property="og:description" content="{D}"><meta property="og:type" content="website"><meta property="og:url" content="__BASE__"><meta property="og:image" content="__BASE__share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#07090d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Iron Knuckle">
 ''')
-once(r'<link rel="stylesheet" href="https://fonts[^>]*>','<style>'+font('Barlow Semi Condensed',500)+font('Barlow Semi Condensed',700)+font('Anton',400)+'</style>')
+once(r'<link rel="stylesheet" href="https://fonts[^>]*>','<style>'+font('Saira Condensed',600)+font('Saira Condensed',800)+font('Anton',400)+'</style>')
 once(r'<script type="importmap">.*?</script>','<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>')
 once(r'<button class="sec" id="b2">','<button class="sec" id="bI" hidden>Pasang app</button><button class="sec" id="b2">')
 once(r'<div id="ps" class="v pn" hidden>','''<button id="upd" class="sec" hidden>Versi baru sedia. Kemas kini</button><span id="ver"></span>

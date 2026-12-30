@@ -10,6 +10,6 @@ Game lawan 3D. Pilih Shwe Tha, Mahakan atau Belang.
 
 Nombor versi ada dalam fail `VERSION`.
 
-Kod dalam `site/lib` ialah three.js, lesen MIT (`site/lib/LICENSE-three.txt`). Fon Anton dan Barlow Semi Condensed di bawah lesen SIL Open Font License.
+Kod dalam `site/lib` ialah three.js, lesen MIT (`site/lib/LICENSE-three.txt`). Fon Anton dan Saira Condensed di bawah lesen SIL Open Font License.
 
 Rakaman harimau, penonton, robot dan pengacara semuanya CC0. Senarainya ada dalam `site/CREDITS-BUNYI.txt`.
