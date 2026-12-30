@@ -1,0 +1,23 @@
+// Spotlights through smoke, above the ring. Plain cones of added light and a handful of soft puffs: two draw calls, no marching.
+// The light thins out toward the floor and close to the camera, so it hangs over the fight and never over the fighters.
+import*as T from'three';
+let sd=77;const rd=()=>(sd=sd*16807%2147483647)/2147483647,rr=(a,b)=>a+rd()*(b-a);
+// one small picture does for both: patchy noise that tiles in red, the same noise gathered into a puff in green
+function smoke(){const n=128,o=new Uint8Array(n*n*4),L=[4,8,16,32].map(k=>Float32Array.from({length:k*k},rd)),at=(l,k,x,y)=>{const u=x*k/n,v=y*k/n,i=u|0,j=v|0,a=u-i,b=v-j,s=a*a*(3-2*a),t=b*b*(3-2*b),q=(p,r)=>l[(r%k)*k+p%k];return(q(i,j)*(1-s)+q(i+1,j)*s)*(1-t)+(q(i,j+1)*(1-s)+q(i+1,j+1)*s)*t};
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){let f=0;L.forEach((l,i)=>f+=at(l,4<<i,x,y)*[.5,.27,.15,.08][i]);const r=Math.hypot(x-63.5,y-63.5)/63.5,m=Math.max(0,1-r),p=Math.max(0,Math.min(1,(f-.34)*2.4))*m*m*(3-2*m),k=(y*n+x)*4;o[k]=Math.max(0,Math.min(1,(f-.5)*2.1+.5))*255;o[k+1]=p*255;o[k+3]=255}
+ const t=new T.DataTexture(o,n,n,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
+const END='\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',MB=8,MP=11;
+export function makeHaze(ring,calm){
+ const U={t:{value:0},n:{value:smoke()},k:{value:1}},inst=(g,a,n)=>{const o=new T.InstancedBufferGeometry;o.index=g.index;for(const k in g.attributes)o.setAttribute(k,g.attributes[k]);for(const k in a)o.setAttribute(k,new T.InstancedBufferAttribute(Float32Array.from(a[k].flat()),a[k][0].length));o.instanceCount=n;return o},
+ mesh=(g,vs,fs)=>{const m=new T.Mesh(g,new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,side:T.FrontSide,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneFactor,vertexShader:vs,fragmentShader:fs+END}));m.frustumCulled=false;m.matrixAutoUpdate=false;m.renderOrder=6;ring.add(m);return m};
+ // ---- cones: from the lamps on the tall posts down toward the ring. a = where from, b = where to, how wide, c = colour
+ const A={pa:[],pb:[],pc:[]},CO=[[1,.80,.55],[.62,.78,1],[1,.72,.46],[.72,.84,1]];for(let i=0;i<MB;i++){const w=(i*2+.5)/16*Math.PI*2,q=w+Math.PI+rr(-.7,.7),r=rr(3,10),c=CO[i%4],f=rr(.75,1.15);A.pa.push([Math.sin(w)*37.9,rr(20,22.5),Math.cos(w)*37.9,rr(0,6.28)]);A.pb.push([Math.sin(q)*r,-1,Math.cos(q)*r,rr(4.6,7.2)]);A.pc.push(c.map(x=>x*f))}
+ const tube=new T.CylinderGeometry(1,1,1,28,1,true),cone=mesh(inst(tube,A,MB),`attribute vec4 pa,pb;attribute vec3 pc;uniform float t;varying vec3 w,nn,c;varying float h,near;void main(){h=.5-position.y;near=smoothstep(15.,30.,distance(pa.xyz,cameraPosition));if(near<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}vec3 to=pb.xyz+vec3(sin(t*.23+pa.w),0.,cos(t*.19+pa.w*1.7))*4.5,d=to-pa.xyz;h*=(pa.y-2.5)/(pa.y+1.);vec3 x=normalize(cross(d,vec3(0.,1.,0.))),y=normalize(cross(x,d));nn=x*position.x+y*position.z;w=pa.xyz+d*h+nn*mix(.55,pb.w,h);c=pc;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+ `uniform sampler2D n;uniform float t,k;varying vec3 w,nn,c;varying float h,near;void main(){vec3 v=cameraPosition-w;float D=length(v);float e=pow(clamp(abs(dot(normalize(nn),v/D)),0.,1.),2.4);
+ float s=texture2D(n,vec2(w.x*.021+w.z*.017+t*.006,w.y*.034-t*.011)).r;s*=s;
+ float a=e*(.22+1.9*s)*smoothstep(0.,.03,h)*pow(clamp(1.-h,.001,1.),.75)*smoothstep(2.5,12.,w.y)*smoothstep(17.,42.,D);gl_FragColor=vec4(c*a*near*.62*k,0.);`);
+ // ---- puffs drifting where the cones cross
+ const B={pa:[],pb:[]};for(let i=0;i<MP;i++){const w=i*2.4+rr(-.3,.3),r=rr(4,25),b=rd();B.pa.push([Math.sin(w)*r,rr(13.5,22),Math.cos(w)*r,rr(7,11)]);B.pb.push([rr(0,6.28),rr(-.05,.05),b,rr(.6,1.15)])}
+ const puff=mesh(inst(new T.PlaneGeometry(2,2),B,MP),`attribute vec4 pa,pb;uniform float t;varying vec2 q;varying vec3 c;varying float a;void main(){q=uv;vec3 p=pa.xyz+vec3(sin(t*.05+pb.x)*5.,sin(t*.08+pb.x*2.)*1.2,cos(t*.043+pb.x)*5.);float g=pb.x+t*pb.y,s=sin(g),o=cos(g);vec4 m=viewMatrix*vec4(p,1.);a=smoothstep(16.,38.,-m.z)*pb.w;if(a<=0.){gl_Position=vec4(2.,2.,2.,1.);return;}m.xy+=mat2(o,s,-s,o)*position.xy*vec2(pa.w*1.25,pa.w*.78);c=mix(vec3(.58,.74,1.),vec3(1.,.78,.54),pb.z);gl_Position=projectionMatrix*m;}`,
+ `uniform sampler2D n;uniform float k;varying vec2 q;varying vec3 c;varying float a;void main(){float s=texture2D(n,q).g;gl_FragColor=vec4(c*s*a*.10*k,0.);`);
+ return{cone,puff,amount(b,p){cone.geometry.instanceCount=b;puff.geometry.instanceCount=p;cone.visible=b>0;puff.visible=p>0;this.b=b;this.p=p},show(on){cone.visible=on&&this.b>0;puff.visible=on&&this.p>0},tick(t,h){U.t.value=calm?0:t%4000;U.k.value+=((calm?1:.85+.45*h)-U.k.value)*.04}}}
