@@ -7,7 +7,7 @@ export const why=t=>WHY[t]||(/github\.io$/.test(location.hostname)||window.__pee
 // ---- the second road. Where two phones cannot reach each other, both talk to a public message post instead. Slower, but it only needs a web page's kind of connection.
 // Nothing but presses and the choice of fighter ever goes this way. The post speaks MQTT; this is the little of it that is needed.
 const POST=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],U8=new TextEncoder,D8=new TextDecoder,rid=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('');
-class Post{
+export class Post{
  constructor(url,topic,on){this.on=on;this.open=false;this.rest=new Uint8Array(0);let w;try{w=this.w=new WebSocket(url,'mqtt')}catch{return}w.binaryType='arraybuffer';
   const str=x=>{const b=U8.encode(x);return[b.length>>8,b.length&255,...b]};w.onopen=()=>this.put(0x10,[...str('MQTT'),4,2,0,30,...str('ik'+rid(14))]);
   w.onmessage=e=>{const a=new Uint8Array(e.data),b=new Uint8Array(this.rest.length+a.length);b.set(this.rest);b.set(a,this.rest.length);let i=0;for(;;){let l=0,m=1,j=i+1,c;if(j>=b.length)break;do{c=b[j++];l+=(c&127)*m;m*=128}while(c&128&&j<b.length);if(c&128||j+l>b.length)break;const k=b[i]>>4,d=b.subarray(j,j+l);i=j+l;if(k===2){if(d[1]){w.close();return}this.put(0x82,[0,1,...str(topic),0])}else if(k===9){this.open=true;this.on.up?.()}else if(k===3){const z=d[0]<<8|d[1];this.on.got(D8.decode(d.subarray(2,2+z)),d.slice(2+z))}}this.rest=b.slice(i)};
