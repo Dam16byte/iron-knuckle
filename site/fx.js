@@ -1,7 +1,7 @@
 // Everything that flies, burns or bends when a blow lands: sprites from a simulated fire/smoke sheet, sparks and chips with weight, limb trails, light, and the lens.
 import*as T from'three';
 let self_={};const V=T.Vector3,R0=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),rr=(a,b)=>a+R0()*(b-a);
-export const HOT=[1,.42,.12],AMB=[1,.60,.14],GOLD=[1,.62,.24],BLUE=[.22,.5,1],RED=[1,.2,.06],WHT=[.75,.86,1],DUST=[.34,.37,.44],SOOT=[.20,.18,.17];
+export const HOT=[1,.42,.12],AMB=[1,.60,.14],SUN=[1,.78,.26],GOLD=[1,.62,.24],BLUE=[.22,.5,1],RED=[1,.2,.06],WHT=[.75,.86,1],DUST=[.34,.37,.44],SOOT=[.20,.18,.17];
 export function makeFx(R,S,calm){
  const inst=(n,geo,attrs,mat,ord)=>{const g=new T.InstancedBufferGeometry;g.index=geo.index;g.setAttribute('position',geo.attributes.position);const A=attrs.map(k=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a});g.instanceCount=0;const m=new T.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=ord;S.add(m);return{g,A,m}};
  const quad=new T.PlaneGeometry(2,2),tex=new T.TextureLoader().load('fx.webp');tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.flipY=false;
@@ -29,7 +29,8 @@ export function makeFx(R,S,calm){
  const TM=new T.Mesh(TG,new T.ShaderMaterial({...pm,blendDst:T.OneFactor,vertexShader:'attribute vec4 a;attribute vec3 k;varying vec4 v;varying vec3 c;void main(){v=a;c=k;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',fragmentShader:`varying vec4 v;varying vec3 c;float h(float x){return fract(sin(x*91.7)*437.5);}float n(float x){float i=floor(x),f=x-i;f=f*f*(3.-2.*f);return mix(h(i),h(i+1.),f);}void main(){float s=clamp(v.y,0.,1.),st=.35+.65*n(s*13.+v.z)*n(s*31.+v.z*2.+v.x*2.);float e=pow(clamp(1.-v.x,0.,1.),1.7)*smoothstep(0.,.45,s)*smoothstep(1.,.93,s)*smoothstep(0.,.06,v.x);gl_FragColor=vec4((c*st*1.5+vec3(1.,.9,.8)*pow(s,10.)*.9)*e*v.w,0.);`+END}));TM.frustumCulled=false;TM.renderOrder=7;S.add(TM);
  for(const m of[SP.m,SK.m,TM])m.layers.enable(1);
  let L_;const tr=new Map,LT=.17;const w1=new V,w2=new V;
- function limb(id,name,B,c,g){const b=B[name];if(!b)return;const inn=/^toe/.test(name)?B[name.replace('toe','shin')]:b.parent;if(!inn)return;b.getWorldPosition(w1);inn.getWorldPosition(w2);const K=id+name;let t=tr.get(K);if(!t){if(tr.size>=NT)return;t={p:[],sd:R0()*50};tr.set(K,t)}t.c=c;t.g=g;const l=t.p.at(-1);if(!l||w1.distanceToSquared(new V(l.a[0],l.a[1],l.a[2]))>.004){const d=w1.clone().sub(w2);t.p.push({t:0,a:w1.clone().addScaledVector(d,.12).toArray(),b:w2.clone().addScaledVector(d,.42).toArray()})}}
+ const TIP={A_handL:[[.741,.468,-2.621],[.224,.468,-1.085]],A_handR:[[-.741,.468,-2.621],[-.224,.468,-1.085]]};
+ function limb(id,name,B,c,g){const b=B[name];if(!b)return;const tp=id==='apolaki'&&TIP[name];const inn=/^toe/.test(name)?B[name.replace('toe','shin')]:b.parent;if(!inn)return;if(tp){w1.set(...tp[0]).applyMatrix4(b.matrixWorld);w2.set(...tp[1]).applyMatrix4(b.matrixWorld)}else{b.getWorldPosition(w1);inn.getWorldPosition(w2)}const K=id+name;let t=tr.get(K);if(!t){if(tr.size>=NT)return;t={p:[],sd:R0()*50};tr.set(K,t)}t.c=c;t.g=g;const l=t.p.at(-1);if(!l||w1.distanceToSquared(new V(l.a[0],l.a[1],l.a[2]))>.004){const d=w1.clone().sub(w2);t.p.push(tp?{t:0,a:w1.toArray(),b:w2.toArray()}:{t:0,a:w1.clone().addScaledVector(d,.12).toArray(),b:w2.clone().addScaledVector(d,.42).toArray()})}}
  const cat=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t);
  function trails(dt){let n=0;const gn=L_.on?1:.32;ta.fill(0);for(const[K,t]of tr){for(const s of t.p)s.t+=dt;while(t.p.length&&t.p[0].t>LT)t.p.shift();if(!t.p.length){tr.delete(K);continue}const P=t.p,L=P.length;for(let i=0;i<NN;i++){const f=L<2?0:i/(NN-1)*(L-1),j=Math.min(Math.max(0,L-2),f|0),u=f-j,g=q=>P[cl(q,0,L-1)],o=(n*NN+i)*2;for(let m=0;m<3;m++){tp[o*3+m]=cat(g(j-1).a[m],g(j).a[m],g(j+1).a[m],g(j+2).a[m],u);tp[o*3+3+m]=cat(g(j-1).b[m],g(j).b[m],g(j+1).b[m],g(j+2).b[m],u);tc[o*3+m]=tc[o*3+3+m]=t.c[m]}const age=(g(j).t*(1-u)+g(j+1).t*u)/LT;ta.set([age,1,t.sd,L>2?t.g*gn:0],o*4);ta.set([age,0,t.sd,L>2?t.g*gn:0],o*4+4)}n++}for(const k in TG.attributes)TG.attributes[k].needsUpdate=true;TM.visible=n>0}
  // ---- light thrown on the fighters
@@ -58,7 +59,7 @@ export function makeFx(R,S,calm){
  const H={t:.55,l:.75,m:1,h:1.4,k:1.8,u:1.5,g:1.1};
  return self_={sharp:0,L,size,finish,sparks,chips,limb,add,dust,shock,suck,light,sp,lt,set q(v){q_=v},
   // one landed blow. d: the way it travels
-  hit(p,k,d,who,ko,big=0){const h=H[k]*(ko?1.35:1)+big,sw=who==='shwe',c=sw?GOLD:who==='belang'?AMB:HOT,heavy=h>1.25;const D=[d[0]*.75,.32,d[2]*.75];
+  hit(p,k,d,who,ko,big=0){const h=H[k]*(ko?1.35:1)+big,sw=who==='shwe',c=sw?GOLD:who==='belang'?AMB:who==='apolaki'?SUN:HOT,heavy=h>1.25;const D=[d[0]*.75,.32,d[2]*.75];
    add({k:3,p,s0:1.1*h,s1:2.7*h,L:.09+.03*h,c:sw?[1,.78,.45]:[1,.55,.25],a:1.25,f:R0()*4|0});add({k:0,p,s0:1.5*h,s1:2.5*h,L:.20+.12*h,c,a:heavy?1:.75});
    if(sw&&h>.9)for(let i=0;i<(heavy?3:1);i++)add({k:4,p,s0:1.7*h,s1:2.3*h,L:rr(.08,.2),c:BLUE,a:1.1,f:R0()*4|0,t:-i*.045});
    if(!sw&&heavy)add({k:0,p:[p[0]+d[0]*.7,p[1]+.3,p[2]+d[2]*.7],s0:1.2*h,s1:3*h,L:.5,c:RED,a:.7});
