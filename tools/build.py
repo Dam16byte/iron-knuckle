@@ -15,7 +15,7 @@ once(r'<meta name="claude:search"[^>]*>\n?',f'''<meta name="description" content
 ''')
 once(r'<link rel="stylesheet" href="https://fonts[^>]*>','<style>'+font('Saira Condensed',600)+font('Saira Condensed',800)+font('Anton',400)+'</style>')
 once(r'<script type="importmap">.*?</script>','<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/"}}</script>')
-once(r'<button class="sec" id="b2">','<button class="sec" id="bI" hidden>Pasang app</button><button class="sec" id="b2">')
+once(r'<button class="sec" id="bG">','<button class="sec" id="bI" hidden>Pasang app</button><button class="sec" id="bG">')
 once(r'<div id="ps" class="v pn" hidden>','''<button id="upd" class="sec" hidden>Versi baru sedia. Kemas kini</button><span id="ver"></span>
 <style>#upd{position:absolute;left:50%;bottom:max(6px,calc(var(--B) - 8px));transform:translateX(-50%);z-index:7;background:#fff;color:#0a0d13;border-color:#fff;padding:0 18px}#ver{position:absolute;right:var(--R);bottom:6px;font-size:13px;color:#8b94a0;pointer-events:none}#w[hidden]~#ver{display:none}#ins ol{margin:0;padding-left:1.4em;display:grid;gap:10px;font-size:19px}#ins ol li{display:list-item;border:0;padding:0}#ins b{color:var(--g)}#insA{display:grid;place-content:center;color:inherit;text-decoration:none}#insA[hidden]{display:none}</style>
 <div id="ins" class="v pn" hidden><div><h2 class="a">Pasang app</h2><ol id="insL"></ol><button class="go a" id="insN" hidden>Pasang sekarang</button><a class="sec" id="insA" href="iron-knuckle.apk" download hidden>Muat turun APK Android</a><button class="sec" id="insX">Tutup</button></div></div>

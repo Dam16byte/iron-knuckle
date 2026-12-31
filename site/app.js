@@ -18,8 +18,8 @@ $('insX').onclick=()=>{tip.hidden=true};
 if(touch&&!installed&&document.documentElement.requestFullscreen)$('w').addEventListener('click',()=>{document.documentElement.requestFullscreen({navigationUI:'hide'}).then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{})},{once:true});
 // a new release: taken at once on the welcome screen, offered on the menu, never in the middle of a fight
 const calm=()=>!$('w').hidden||document.getElementById('load');let ready=null;
-const offer=go=>{ready=go;if(calm())go();else show()},show=()=>{pill.hidden=!ready||$('m').hidden};
-new MutationObserver(show).observe($('m'),{attributes:true,attributeFilter:['hidden']});pill.onclick=()=>{pill.disabled=true;pill.textContent='Mengemas kini…';ready?.()};
+const offer=go=>{ready=go;if(calm())go();else show()},show=()=>{pill.hidden=!ready||$('mm').hidden};
+new MutationObserver(show).observe($('mm'),{attributes:true,attributeFilter:['hidden']});pill.onclick=()=>{pill.disabled=true;pill.textContent='Mengemas kini…';ready?.()};
 window.__update=()=>offer(()=>location.reload());
 if('serviceWorker'in navigator&&!inApp&&/^https?:/.test(location.protocol)){
   const had=!!navigator.serviceWorker.controller;let gone=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!gone){gone=true;location.reload()}});
