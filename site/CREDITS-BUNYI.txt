@@ -29,3 +29,5 @@ Suara
   "Male Grunt/Yelling sounds" oleh HaelDB            https://opengameart.org/content/male-gruntyelling-sounds
 
 Muzik dan bunyi asas dibuat khas untuk game ini. Tema menu, Shwe Tha, Mahakan dan Belang digubah asli, bukan rakaman orang lain.
+
+Sambungan online: PeerJS 1.5.5 (Michelle Bu, Eric Zhang), lesen MIT. https://peerjs.com
