@@ -41,6 +41,8 @@ CHARS.apolaki={name:'Apolaki',tag:'The Sun Warrior',style:'Arnis Sinawali',file:
 	 sup:{n:10,dmg:330,seq:[['Sinawali',4,26,1.45,[[10,'A_handR'],[23,'A_handL']]],['Sinawali',31,43,1.4,[[38,'A_handR']]],['Sipa',4,16,1.3,[[11,'toeR']]],['Sikaran',9,24,1.35,[[17,'toeR']]],['Sinawali',4,26,1.55,[[10,'A_handR'],[23,'A_handL']]],['Sinawali',31,43,1.4,[[38,'A_handR']]],['Sinawali',43,55,1.3,[[50,'A_handL']]],['Lundag',14,50,1.05,[[27,'A_handR']]]]}};
 // stun and guard ticks, shove, freeze, how much guard it eats. t rapid, l light, m medium, h heavy, k knockdown, u launch, g goes under a guard
 const KIND={t:{stun:20,blk:12,push:.05,stop:2,gd:8},l:{stun:20,blk:13,push:.09,stop:2,gd:10},m:{stun:25,blk:16,push:.13,stop:4,gd:16},h:{stun:32,blk:20,push:.22,stop:6,gd:26},k:{stun:0,blk:22,push:.26,stop:8,gd:30},u:{stun:0,blk:20,push:.10,stop:6,gd:24},g:{stun:0,blk:0,push:.12,stop:6,gd:0},G:{stun:0,blk:20,push:.2,stop:4,gd:30}};
+// stamina: three skills' worth. It starts to come back a little after the last one, and not while he is attacking
+export const SMX=99,SC=33,SB_=.30,SW_=50;
 export const HP=1300,GAP=3.3,// a hold is two clips on one clock. d = how far apart they stand by frame, at = frames that land, out = where he lets go, miss = frame to recover from if he grabs air
 HOLD={shwe:{clip:'Held',at:[21,33],ys:[8.3,8.3],out:40,miss:41,end:42,rel:0,cam:[13,7.4,6.3],d:[[0,4.8],[16,4.7],[20.5,5.85],[23,5.85],[28,4.75],[30,4.7],[33,5.6],[99,5.6]]},
 maha:{clip:'Climbed',at:[33,46],ys:[8.7,7.9],out:50,miss:66,end:62,rel:50,cam:[17.5,8.4,6.5],d:[[0,4.4],[11,4.0],[24,4.1],[33,4.55],[41,4.25],[43,4.25],[46,4.6],[57,4.8],[99,4.8]]}},grip=(G,c)=>{let i=1;while(G[i][0]<c)i++;const[a,x]=G[i-1],[b,y]=G[i];return x+(y-x)*(c-a)/(b-a)};// how far the slide has carried him by tick t: he sinks first, shoots, then the drag brakes him
@@ -50,7 +52,7 @@ export const inRing=p=>{let hit=0;const c=(a,l)=>Math.abs(a)>l?(hit=1,Math.sign(
 export class Fight{
  constructor(a,b,tab,ev){this.tab=tab;this.ev=ev||(()=>{});this.f=[this.mk(a,1),this.mk(b,-1)];this.w=[];this.round=1;this.start()}
  mk(id,s){return{id,C:CHARS[id],side:s,wins:0,meter:0}}
- start(){this.w=[];this.t=0;this.time=90*60;this.stop=0;this.slow=0;this.phase='intro';this.pt=0;for(const f of this.f){Object.assign(f,{x:0,z:f.side*6.2,y:0,vy:0,yaw:f.side>0?Math.PI:0,vx:0,vz:0,ph:0,hp:HP,red:HP,gd:100,st:'idle',clip:f.C.idle,cf:0,cs:.5,loop:1,bl:0,blend:8,t:0,mv:null,done:0,combo:0,cdm:0,cd:0,jug:0,gr:null,buf:[],inv:0,sup:null,lock:0,lw:0,held:{},B:0,bt:99,pv:0,pd:[0,0]});this.set(f,'intro',f.C.intro[0],f.C.intro[1],f.C.intro[3],0,1)}}
+ start(){this.w=[];this.t=0;this.time=90*60;this.stop=0;this.slow=0;this.phase='intro';this.pt=0;for(const f of this.f){Object.assign(f,{x:0,z:f.side*6.2,y:0,vy:0,yaw:f.side>0?Math.PI:0,vx:0,vz:0,ph:0,hp:HP,red:HP,gd:100,sm:SMX,sw:0,st:'idle',clip:f.C.idle,cf:0,cs:.5,loop:1,bl:0,blend:8,t:0,mv:null,done:0,combo:0,cdm:0,cd:0,jug:0,gr:null,buf:[],inv:0,sup:null,lock:0,lw:0,held:{},B:0,bt:99,pv:0,pd:[0,0]});this.set(f,'intro',f.C.intro[0],f.C.intro[1],f.C.intro[3],0,1)}}
  set(f,st,clip,cf,cs,loop=0,blend=5){f.ser=(f.ser|0)+1;f.bl=0;f.blend=blend;f.st=st;f.clip=clip;if(cf!=null)f.cf=cf;f.cs=cs;f.loop=loop;f.t=0}
  idle(f,bl=8){f.mv=null;f.vx=f.vz=0;this.set(f,'idle',f.C.idle,0,.5,1,bl)}
  fw(f){return[Math.sin(f.yaw),Math.cos(f.yaw)]}
@@ -65,7 +67,7 @@ export class Fight{
   const live=this.phase==='fight';if(live&&this.time>0&&!this.f.some(f=>f.sup)){this.time--;if(!this.time)this.end()}
   this.f.forEach((f,i)=>{this.read(f,live?I[i]:NONE);this.act(f,this.f[1-i],live?I[i]:NONE)});
   this.f.forEach((f,i)=>this.hits(f,this.f[1-i]));this.waves();this.bodies();
-  for(const f of this.f){if(f.red>f.hp&&!['hit','air','fall'].includes(f.st))f.red=Math.max(f.hp,f.red-10);if(f.cd>0&&--f.cd===0){f.combo=0;f.cdm=0}if(f.st!=='block'&&f.st!=='guard'&&f.st!=='stun')f.gd=Math.min(100,f.gd+.28)}
+  for(const f of this.f){if(f.red>f.hp&&!['hit','air','fall'].includes(f.st))f.red=Math.max(f.hp,f.red-10);if(f.cd>0&&--f.cd===0){f.combo=0;f.cdm=0}if(f.st!=='block'&&f.st!=='guard'&&f.st!=='stun')f.gd=Math.min(100,f.gd+.28);if(f.sw>0)f.sw--;else if(f.st!=='att'&&!f.sup&&!f.gr)f.sm=Math.min(SMX,f.sm+SB_)}
   if(this.phase==='ko'&&this.pt===78)for(const f of this.f)if(f.hp>0&&this.win===f){f.inv=999;f.fin=Math.max(this.f[0].wins,this.f[1].wins)>=2&&this.f[0].wins!==this.f[1].wins;
     // he turns to face open floor, so the camera has room in front of him
     const o=this.f.find(q=>q!==f);let best=-1e9;for(let k=0;k<16;k++){const a=k*Math.PI/8,x=f.x+Math.sin(a)*12,z=f.z+Math.cos(a)*12,q={x,z};let c=-Math.abs(wrap(a-f.yaw-.9))*.8-Math.hypot(x,z)*.12-(inRing(q)?4:0);for(const t of[.35,.6,.85])c-=Math.max(0,5-Math.hypot(f.x+(x-f.x)*t-o.x,f.z+(z-f.z)*t-o.z))*1.5;if(c>best){best=c;f.wy=wrap(a)}}
@@ -77,9 +79,9 @@ export class Fight{
  // the move a fresh press asks for, given how he is moving
  pick(f,o,i){while(f.buf.length){const k=f.buf[0][0],m=Math.hypot(i.mx,i.mz),a=this.to(f,o),fwd=m>.3?(i.mx*Math.sin(a)+i.mz*Math.cos(a))/m:0;
    if(k==='U'){if(f.meter>=100)return'U';f.buf.shift();continue}
-   if(k==='E')return'E';if(k==='S'){const n=fwd>.5?'SF':m>.3?'SB':'S';if(n==='S'&&this.w.some(w=>w.o===f)){f.buf.shift();continue}return n}
+   if(k==='E')return'E';if(k==='S'){const n=fwd>.5?'SF':m>.3?'SB':'S';if(n==='S'&&this.w.some(w=>w.o===f)){f.buf.shift();continue}if(f.sm<SC){f.buf.shift();this.ev('tired',f);continue}return n}
    if(k==='K'&&i.B)return'SW';if(f.st==='run')return'R'+k;return k+'1'}return null}
- go(f,o,n){const m=f.C.m[n],D=this.dist(f,o);if(m.cn)f.buf.shift();else f.buf=[];f.mv=n;f.done=0;f.hitOk=0;f.fired=0;f.vx=f.vz=0;this.set(f,'att',m.c,m.a,m.s,0,5);f.last=this.pel(f,m.c,m.a);
+ go(f,o,n){const m=f.C.m[n],D=this.dist(f,o);if(m.cn)f.buf.shift();else f.buf=[];f.mv=n;if(m.sp){f.sm=Math.max(0,f.sm-SC);f.sw=SW_}f.done=0;f.hitOk=0;f.fired=0;f.vx=f.vz=0;this.set(f,'att',m.c,m.a,m.s,0,5);f.last=this.pel(f,m.c,m.a);
   // step in: close just enough ground during the wind-up to reach him
   f.lun=0;if(m.h.length){const h=m.h[0],T=this.tab[f.id][m.c],p=T.at((h[0]+h[1])/2,h[2]),q=T.at(m.a,'pelvis'),re=Math.hypot(p[0]-q[0],p[2]-q[2])+(h[5]||0)*.6+.4,tk=Math.max(3,(h[0]-m.a)/m.s),need=D-re-(m.go||0)*tk;if(need>0&&D<re+6.5)f.lun=Math.min(.34,need/tk);f.lt=tk}this.ev('swing',f,n)}
  dodge(f,o,i){let a=Math.hypot(i.mx,i.mz)>.3?Math.atan2(i.mx,i.mz):f.yaw+Math.PI;const r=wrap(a-f.yaw),q=Math.abs(r);f.buf=[];f.mv=null;f.da=a;this.set(f,'dodge',q<.8?'DodgeF':q>2.35?'DodgeB':r>0?'DodgeL':'DodgeR',0,1.08,0,3);f.inv=16;f.pdg=1;this.ev('dash',f)}
@@ -156,7 +158,7 @@ for(const c of Object.values(CHARS)){const q=c.sup.seq.at(-1);c.m.END={c:q[0],a:
 export class Cpu{constructor(lv){this.lv=lv;this.p=[{re:10,blk:.42,ev:.10,ag:.55,cb:.55,sp:.5,pn:.25,br:.25},{re:6,blk:.58,ev:.20,ag:.95,cb:.8,sp:.9,pn:.6,br:.55},{re:2,blk:.60,ev:.33,ag:1.6,cb:.97,sp:1,pn:.92,br:.85}][lv];this.q=[];this.g=0;this.cir=1}
  think(F,i){const f=F.f[i],o=F.f[1-i],p=this.p,R=Math.random;if(this.q.length){const z=this.q[0];if(--z.n<=0)this.q.shift();return z.i}
   const D=F.dist(f,o),a=F.to(f,o),dir=(b,m=1)=>({mx:Math.sin(a+b)*m,mz:Math.cos(a+b)*m}),I={...NONE},om=o.mv&&o.C.m[o.mv],free=['idle','guard','run'].includes(f.st);
-  const go=(x,n=2)=>{this.q=[{n,i:{...NONE,...x}},{n:2,i:NONE}];return this.q[0].i};
+  const go=(x,n=2)=>{if(x.S&&f.sm<SC)x=D<6.6?(R()<.62?{K:1}:{P:1}):{};this.q=[{n,i:{...NONE,...x}},{n:2,i:NONE}];return this.q[0].i};
   if(f.st==='att'&&f.mv&&!f.sup){const m=f.C.m[f.mv];if(this.cm!==f.ser&&(f.hitOk||this.lv<2&&R()<.02)&&m.cn&&f.cf>=m.cn-6){this.cm=f.ser;if(R()<p.cb){const hit=o.st==='hit'||o.st==='air';if(f.meter>=100&&hit&&f.combo>=3&&o.st!=='air'&&R()<p.sp)return go({U:1});if(hit&&f.combo>=3&&R()<.5)return go({S:1,...dir(0)});return go(f.mv==='P2'&&hit&&R()<.5||R()<.3?{K:1}:{P:1})}}
    if(!m.cn&&!m.sp&&f.hitOk>1&&this.cm!==f.ser&&f.meter>=100&&o.st==='hit'){this.cm=f.ser;return go({U:1})}return I}
   if((f.st==='fall')&&f.t>24&&R()<.1*this.lv)return go({E:1});
