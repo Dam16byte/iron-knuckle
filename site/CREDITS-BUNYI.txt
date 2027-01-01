@@ -31,3 +31,8 @@ Suara
 Muzik dan bunyi asas dibuat khas untuk game ini. Tema menu, Shwe Tha, Mahakan dan Belang digubah asli, bukan rakaman orang lain.
 
 Sambungan online: PeerJS 1.5.5 (Michelle Bu, Eric Zhang), lesen MIT. https://peerjs.com
+
+Yeak
+  Muzik dan bunyi hentaman, rantai dan hayunan dihasilkan sendiri dengan kod untuk game ini.
+  Suara dibina semula daripada "80 CC0 creature SFX", "80 CC0 creature SFX #2" dan "80 CC0 RPG SFX" oleh rubberduck (opengameart.org),
+  melalui https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (CC0 1.0).

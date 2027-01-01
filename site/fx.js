@@ -1,7 +1,7 @@
 // Everything that flies, burns or bends when a blow lands: sprites from a simulated fire/smoke sheet, sparks and chips with weight, limb trails, light, and the lens.
 import*as T from'three';
 let self_={};const V=T.Vector3,R0=Math.random,cl=(x,a,b)=>Math.max(a,Math.min(b,x)),rr=(a,b)=>a+R0()*(b-a);
-export const HOT=[1,.42,.12],AMB=[1,.60,.14],SUN=[1,.78,.26],GOLD=[1,.62,.24],BLUE=[.22,.5,1],RED=[1,.2,.06],WHT=[.75,.86,1],DUST=[.34,.37,.44],SOOT=[.20,.18,.17];
+export const HOT=[1,.42,.12],AMB=[1,.60,.14],SUN=[1,.78,.26],GOLD=[1,.62,.24],BLUE=[.22,.5,1],RED=[1,.2,.06],WHT=[.75,.86,1],VIO=[.36,.10,.95],DUST=[.34,.37,.44],SOOT=[.20,.18,.17];
 export function makeFx(R,S,calm){
  const inst=(n,geo,attrs,mat,ord)=>{const g=new T.InstancedBufferGeometry;g.index=geo.index;g.setAttribute('position',geo.attributes.position);const A=attrs.map(k=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*4),4);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a});g.instanceCount=0;const m=new T.Mesh(g,mat);m.frustumCulled=false;m.renderOrder=ord;S.add(m);return{g,A,m}};
  const quad=new T.PlaneGeometry(2,2),tex=new T.TextureLoader().load('fx.webp');tex.generateMipmaps=false;tex.minFilter=T.LinearFilter;tex.flipY=false;
@@ -59,7 +59,7 @@ export function makeFx(R,S,calm){
  const H={t:.55,l:.75,m:1,h:1.4,k:1.8,u:1.5,g:1.1};
  return self_={sharp:0,L,size,finish,sparks,chips,limb,add,dust,shock,suck,light,sp,lt,set q(v){q_=v},
   // one landed blow. d: the way it travels
-  hit(p,k,d,who,ko,big=0){const h=H[k]*(ko?1.35:1)+big,sw=who==='shwe',c=sw?GOLD:who==='belang'?AMB:who==='apolaki'?SUN:HOT,heavy=h>1.25;const D=[d[0]*.75,.32,d[2]*.75];
+  hit(p,k,d,who,ko,big=0){const h=H[k]*(ko?1.35:1)+big,sw=who==='shwe',c=sw?GOLD:who==='belang'?AMB:who==='apolaki'?SUN:who==='yeak'?VIO:HOT,heavy=h>1.25;const D=[d[0]*.75,.32,d[2]*.75];
    add({k:3,p,s0:1.1*h,s1:2.7*h,L:.09+.03*h,c:sw?[1,.78,.45]:[1,.55,.25],a:1.25,f:R0()*4|0});add({k:0,p,s0:1.5*h,s1:2.5*h,L:.20+.12*h,c,a:heavy?1:.75});
    if(sw&&h>.9)for(let i=0;i<(heavy?3:1);i++)add({k:4,p,s0:1.7*h,s1:2.3*h,L:rr(.08,.2),c:BLUE,a:1.1,f:R0()*4|0,t:-i*.045});
    if(!sw&&heavy)add({k:0,p:[p[0]+d[0]*.7,p[1]+.3,p[2]+d[2]*.7],s0:1.2*h,s1:3*h,L:.5,c:RED,a:.7});

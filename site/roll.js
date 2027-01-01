@@ -1,6 +1,6 @@
 // Two phones, one fight. Each runs the whole fight itself and only the presses travel. A press of yours counts at once;
 // the other side's is guessed until it arrives, and if the guess was wrong the fight goes back to that step and is run again.
-const FK=['x','y','z','vy','yaw','vx','vz','ph','hp','red','gd','sm','sw','st','clip','cf','cs','loop','bl','blend','t','mv','mvx','done','combo','cdm','cd','jug','inv','lock','lw','B','bt','np','pv','wins','meter','ser','lun','lt','hitOk','fired','da','pdg','stun','lf','ls','fin','wy'],GK=['t','time','stop','slow','phase','pt','round'];
+const FK=['x','y','z','vy','yaw','vx','vz','ph','hp','red','gd','sm','sw','st','clip','cf','cs','loop','bl','blend','t','mv','mvx','done','combo','cdm','cd','jug','inv','lock','lw','B','bt','np','pv','wins','meter','ser','lun','lt','hitOk','fired','da','pdg','stun','lf','ls','fin','wy','fl'],GK=['t','time','stop','slow','phase','pt','round'];
 const ar=a=>a?a.slice():a,ob=o=>o?{...o}:o;
 // everything the rules know, by value; fighters are named by their place
 export function save(F){const g={f:[],w:[]};for(const k of GK)g[k]=F[k];g.win=F.win?F.f.indexOf(F.win):-1;for(const f of F.f){const o={};for(const k of FK)if(f[k]!==undefined)o[k]=f[k];o.gr=ob(f.gr);if(o.gr)o.gr.g=ar(o.gr.g);o.sup=ob(f.sup);o.buf=f.buf.map(ar);o.held=ob(f.held);o.pd=ar(f.pd);o.last=ar(f.last);o.cdf=f.cdf?F.f.indexOf(f.cdf):-1;g.f.push(o)}for(const w of F.w)g.w.push({r:w,o:F.f.indexOf(w.o),x:w.x,z:w.z,yaw:w.yaw,t:w.t,id:w.id,dead:w.dead});return g}
