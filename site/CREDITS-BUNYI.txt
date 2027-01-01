@@ -28,7 +28,8 @@ Suara
   "Voiceover Pack: Fighter" oleh Kenney              https://kenney.nl/assets/voiceover-pack-fighter
   "Male Grunt/Yelling sounds" oleh HaelDB            https://opengameart.org/content/male-gruntyelling-sounds
 
-Muzik dan bunyi asas dibuat khas untuk game ini. Tema menu, Shwe Tha, Mahakan dan Belang digubah asli, bukan rakaman orang lain.
+Bunyi butang, loceng mula, K.O. dan skrin VS dilapis daripada rakaman di atas dan bunyi yang dijana sendiri.
+Muzik dan bunyi asas dibuat khas untuk game ini, termasuk lagu skrin Welcome. Tema menu, Shwe Tha, Mahakan dan Belang digubah asli, bukan rakaman orang lain.
 
 Sambungan online: PeerJS 1.5.5 (Michelle Bu, Eric Zhang), lesen MIT. https://peerjs.com
 
