@@ -16,7 +16,7 @@ export function makeWet(R,S,tile){
   render(cam,to){if(dry)return;const w=Math.max(2,to.width>>1),h=Math.max(2,to.height>>1);if(!rt||rt.width!==w||rt.height!==h){rt?.dispose();rt=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,stencilBuffer:false});U.wR.value=rt.texture}
    cam.updateWorldMatrix(true,false);p.setFromMatrixPosition(cam.matrixWorld);f.set(0,0,-1).transformDirection(cam.matrixWorld);u.set(0,1,0).transformDirection(cam.matrixWorld);p.y=-p.y;f.y=-f.y;u.y=-u.y;
    // turned over in the water, left and right change places: the picture is drawn unturned and read back through its own matrix
-   c.position.copy(p);c.up.copy(u);c.lookAt(f.add(p));c.updateMatrix();c.matrixWorld.copy(c.matrix);c.matrixWorldInverse.copy(c.matrix).invert();c.projectionMatrix.copy(cam.projectionMatrix);c.projectionMatrix.elements[8]*=-1;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+   c.matrix.lookAt(p,f.add(p),u).setPosition(p);c.position.copy(p);c.matrixWorld.copy(c.matrix);c.matrixWorldInverse.copy(c.matrix).invert();c.projectionMatrix.copy(cam.projectionMatrix);c.projectionMatrix.elements[8]*=-1;c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
    U.wM.value.copy(B).multiply(c.projectionMatrix).multiply(c.matrixWorldInverse);
    const bg=S.background,a=R.getClearAlpha(),g=R.autoClear;R.getClearColor(old);S.background=null;R.autoClear=true;R.setClearColor(0,0);R.setRenderTarget(rt);U.wK.value.y=0;R.render(S,c);R.setRenderTarget(null);R.setClearColor(old,a);R.autoClear=g;S.background=bg;U.wK.value.y=1},
   // the floor's own colour stays; the water goes over it. Pools are deep and still, the rest is only damp
