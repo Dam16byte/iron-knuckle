@@ -4,10 +4,12 @@ import*as T from'three';
 export const LAYER=3,STILL=4;
 export function makeWet(R,S,tile){
  // k.x: how wet, k.y: whether the mirror picture is there
- const U={wT:tile,wR:{value:null},wM:{value:new T.Matrix4},wK:{value:new T.Vector2(1,0)},wE:{value:null}},c=new T.PerspectiveCamera,f=new T.Vector3,u=new T.Vector3,p=new T.Vector3,B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),old=new T.Color;
+ const U={wT:tile,wR:{value:null},wM:{value:new T.Matrix4},wK:{value:new T.Vector2(1,0)},wE:{value:null},wP:{value:null}},c=new T.PerspectiveCamera,f=new T.Vector3,u=new T.Vector3,p=new T.Vector3,B=new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1),old=new T.Color;
  c.layers.set(LAYER);c.matrixAutoUpdate=c.matrixWorldAutoUpdate=false;let rt=null,dry=false;
  return{U,get rt(){return rt},get dry(){return dry},set dry(v){dry=v;U.wK.value.x=v?0:1;if(v)U.wK.value.y=0},
   add(...L){for(const o of L)o.traverse(x=>x.layers.enable(LAYER))},
+  // where the pools lie and how the water wrinkles, worked out once into one picture of the whole floor
+  pool(){const t=new T.WebGLRenderTarget(1024,1024,{generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,depthBuffer:false});t.texture.anisotropy=4;const m=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{wT:U.wT},vertexShader:'varying vec2 u;void main(){u=position.xy*30.;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 u;uniform sampler2D wT;void main(){vec3 a=textureLod(wT,u*.0125+.17,3.).rgb,b=textureLod(wT,u.yx*.034,2.5).rgb;vec2 r=(textureLod(wT,u*.13,1.6).rg-.498)*.8+(textureLod(wT,u.yx*.05,1.2).rg-.498)*.8;gl_FragColor=vec4(r/1.6+.5,smoothstep(.40,.62,a.b*.6+b.b*.4),1.);}`}),g=new T.BufferGeometry,q=new T.Mesh(g,m),s=new T.Scene;g.setAttribute('position',new T.BufferAttribute(new Float32Array([-1,-1,0,3,-1,0,-1,3,0]),3));q.frustumCulled=false;s.add(q);R.setRenderTarget(t);R.render(s,new T.Camera);R.setRenderTarget(null);m.dispose();g.dispose();U.wP.value=t.texture},
   // the lamps, once, all round. see(cam) puts the right lamps in front of each of the six looks
   still(cut,see,...L){for(const o of L)o.traverse(x=>x.layers.enable(STILL));const e=new T.WebGLCubeRenderTarget(256,{type:T.HalfFloatType,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter}),q=new T.CubeCamera(.5,160,e),bg=S.background,k=cut.constant,a=R.getClearAlpha();q.position.set(0,2,0);q.coordinateSystem=R.coordinateSystem;q.updateCoordinateSystem();q.updateMatrixWorld(true);R.getClearColor(old);S.background=null;cut.constant=1e5;R.setClearColor(0,1);const ks=U.wK.value.y;
    for(let i=0;i<6;i++){const m=q.children[i];m.layers.set(STILL);m.updateMatrixWorld(true);see(m);e.texture.generateMipmaps=i===5;R.setRenderTarget(e,i);R.clear();R.render(S,m)}R.setRenderTarget(null);R.setClearColor(old,a);S.background=bg;cut.constant=k;U.wK.value.y=ks;U.wE.value=e.texture},
@@ -21,8 +23,8 @@ export function makeWet(R,S,tile){
    const bg=S.background,a=R.getClearAlpha(),g=R.autoClear;R.getClearColor(old);S.background=null;R.autoClear=true;R.setClearColor(0,0);R.setRenderTarget(rt);U.wK.value.y=0;R.render(S,c);R.setRenderTarget(null);R.setClearColor(old,a);R.autoClear=g;S.background=bg;U.wK.value.y=1},
   // the floor's own colour stays; the water goes over it. Pools are deep and still, the rest is only damp
   floor(s){Object.assign(s.uniforms,U);const F=(a,b)=>{if(!s.fragmentShader.includes(a))throw Error('wet '+a);s.fragmentShader=s.fragmentShader.replace(a,b)};
-   s.fragmentShader='uniform sampler2D wT,wR;uniform samplerCube wE;uniform highp mat4 wM;uniform vec2 wK;float pud=0.;vec2 rip=vec2(0.);\n'+s.fragmentShader;
-   F('#include <roughnessmap_fragment>',`{vec3 a=texture2D(wT,vF*.0125+.17,3.).rgb,b=texture2D(wT,vF.yx*.034,2.5).rgb;pud=smoothstep(.40,.62,a.b*.6+b.b*.4);rip=(texture2D(wT,vF*.13,1.6).rg-.498)*.8+(texture2D(wT,vF.yx*.05,1.2).rg-.498)*.8;diffuseColor.rgb*=1.-wK.x*(.40+.16*pud);}
+   s.fragmentShader='uniform sampler2D wP,wR;uniform samplerCube wE;uniform highp mat4 wM;uniform vec2 wK;float pud=0.;vec2 rip=vec2(0.);\n'+s.fragmentShader;
+   F('#include <roughnessmap_fragment>',`{vec3 a=texture2D(wP,vF/60.+.5).rgb;pud=a.b;rip=(a.rg-.5)*1.6;diffuseColor.rgb*=1.-wK.x*(.40+.16*pud);}
 #include <roughnessmap_fragment>`);
    F('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 roughnessFactor=mix(roughnessFactor,mix(.46,.12,pud),wK.x);normal=normalize(normal+mat3(viewMatrix)*vec3(rip.x,0.,rip.y)*wK.x*mix(.16,.03,pud));`);

@@ -2,6 +2,10 @@
 import sys,re,shutil,os
 G=sys.argv[1];S=sys.argv[2] if len(sys.argv)>2 else os.path.join(os.path.dirname(__file__),'..','site')
 for f in os.listdir(G):
+    # a model that has a packed twin (.glz) ships only as the twin
+    if f.endswith('.glb') and os.path.exists(os.path.join(G,f[:-1]+'z')):
+        if os.path.exists(os.path.join(S,f)):os.remove(os.path.join(S,f))
+        continue
     if f!='index.html':shutil.copy(os.path.join(G,f),S)
 h=open(os.path.join(G,'index.html'),encoding='utf8').read()
 def once(a,b,n=1):
