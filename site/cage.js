@@ -6,7 +6,7 @@ export function makeCage(pic,cut,floorOn){
  const G=new T.Group;G.name='cage';const std=o=>new T.MeshStandardMaterial(o);
  // the deck, one flat piece seen from above
  const oct=(r,y)=>{const g=new T.BufferGeometry,P=[],U=[],I=[];P.push(0,y,0);U.push(.5,.5);for(let i=0;i<8;i++){const a=(i+.5)*K8,c=r/Math.cos(K8/2);P.push(Math.sin(a)*c,y,Math.cos(a)*c);U.push(.5+Math.sin(a)*c/58,.5-Math.cos(a)*c/58);I.push(0,i+1,(i+1)%8+1)}g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);return g};
- const dm=std({name:'ar_canvas',map:pic('deck.webp',true),color:new T.Color(.44,.46,.50),roughness:.93,metalness:0,envMapIntensity:.24}),deck=new T.Mesh(oct(29,0),dm);deck.name='Deck';deck.receiveShadow=true;deck.renderOrder=2;floorOn(dm);G.add(deck);
+ const dm=std({name:'ar_canvas',map:pic('deck.webp',true),color:new T.Color(.44,.46,.50),roughness:.93,metalness:0,envMapIntensity:.24}),deck=new T.Mesh(oct(29,0),dm);deck.name='Deck';deck.receiveShadow=true;deck.renderOrder=2;floorOn(dm,1);G.add(deck);
  // solids: position, normal, colour
  const P=[],N=[],C=[];const quad=(a,b,c,d,k)=>{const u=b.map((x,i)=>x-a[i]),v=d.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=Math.hypot(...n)||1;for(const p of[a,b,c,a,c,d]){P.push(...p);N.push(n[0]/l,n[1]/l,n[2]/l);C.push(...k)}};
  // on side i: s along it, y up, o outward
@@ -33,6 +33,8 @@ export function makeCage(pic,cut,floorOn){
  // wire: eight panes, only those beyond the fighters
  {const P=[],U=[];for(let i=0;i<8;i++){const a=at(i,-L,.3,.12),b=at(i,L,.3,.12),c=at(i,L,HB,.12),d=at(i,-L,HB,.12),u=L*2/2.1,v=(HB-.3)/2.1;P.push(...a,...b,...c,...a,...c,...d);U.push(0,0,u,0,u,v,0,0,u,v,0,v)}
  const w=pic('wire.webp',true);w.wrapS=w.wrapT=T.RepeatWrapping;w.anisotropy=1;const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));const m=new T.MeshBasicMaterial({name:'wire',map:w,color:new T.Color(.17,.18,.20),transparent:true,depthWrite:false,clippingPlanes:[cut],side:T.DoubleSide});m.forceSinglePass=true;const o=new T.Mesh(g,m);o.name='Wire';o.renderOrder=4;G.add(o)}
+ // the lamps once more on their own, seen only by the wet floor
+ const LV=[],LC=[];
  // lettering and lights: one sheet, each quad with its own strength; k.w is how fast it runs
  const V=[],Q=[],E=[],pane=(a,b,c,d,[u0,v0,u1,v1],k,run=0)=>{for(const[p,u,v]of[[a,u0,v1],[b,u1,v1],[c,u1,v0],[a,u0,v1],[c,u1,v0],[d,u0,v0]]){V.push(...p);Q.push(u,1-v);E.push(...k,run)}},w=(x,y,X,Y)=>[x/1024+.0008,y/512+.003,X/1024-.0008,Y/512-.003],W=w(560,400,900,500);
  const pads_=[w(0,256,512,320),w(512,256,1024,320),w(0,320,512,384),w(512,320,1024,384)];
@@ -42,11 +44,12 @@ export function makeCage(pic,cut,floorOn){
   // the skirt of the platform, and the line of light under it
   const l=29*TN,o=29-A;pane(at(i,-l,-2.62,o),at(i,l,-2.62,o),at(i,l,-.12,o),at(i,-l,-.12,o),w(0,0,1024,128),[.42,.42,.42]);pane(at(i,-l,-2.86,o+.03),at(i,l,-2.86,o+.03),at(i,l,-2.66,o+.03),at(i,-l,-2.66,o+.03),W,[2.6,1.65,.62]);pane(at(i,-l,-.14,o+.03),at(i,l,-.14,o+.03),at(i,l,0,o+.03),at(i,-l,0,o+.03),W,[.16,.17,.19]);
   // lamps under the truss
-  for(let s=-2;s<=2;s++){const x=s*3.4,h=.62;pane(at(i,x-h,24.8,2.6),at(i,x+h,24.8,2.6),at(i,x+h,24.8,3.7),at(i,x-h,24.8,3.7),W,i===2?[.7,1.1,2.6]:i===6?[2.6,.7,.5]:[2.4,2.1,1.7])}}
+  for(let s=-2;s<=2;s++){const x=s*3.4,h=.62;{const k=i===2?[1.4,2.2,5.2]:i===6?[5.2,1.4,1.]:[4.8,4.2,3.4],q=[at(i,x-h,24.8,2.6),at(i,x+h,24.8,2.6),at(i,x+h,24.8,3.7),at(i,x-h,24.8,3.7)];for(const j of[0,1,2,0,2,3]){LV.push(...q[j]);LC.push(...k)}}pane(at(i,x-h,24.8,2.6),at(i,x+h,24.8,2.6),at(i,x+h,24.8,3.7),at(i,x-h,24.8,3.7),W,i===2?[.7,1.1,2.6]:i===6?[2.6,.7,.5]:[2.4,2.1,1.7])}}
  // the light board in front of the crowd, running all the way round, and four screens above it
  const n=24,r=36.9;for(let i=0;i<n;i++){const p=(j,y)=>{const a=j/n*Math.PI*2;return[Math.sin(a)*r,y,Math.cos(a)*r]},u=(2-i%3)/3,t=[u,.2535,u+1/3,.4965];pane(p(i+1,-2.3),p(i,-2.3),p(i,.45),p(i+1,.45),t,[.80,.80,.80],.022);pane(p(i+1,.45),p(i,.45),p(i,.62),p(i+1,.62),W,[1.5,.95,.32]);pane(p(i+1,-3),p(i,-3),p(i,-2.3),p(i+1,-2.3),W,[.02,.021,.025])}
  for(let i=0;i<4;i++){const a=i*Math.PI/2+K8,S=Math.sin(a),q=Math.cos(a),c=(s,y,o=0)=>[S*(41+o)+q*s,y,q*(41+o)-S*s];pane(c(5.9,13.6),c(-5.9,13.6),c(-5.9,16.55,.8),c(5.9,16.55,.8),w(0,384,512,512),[.95,.95,.95]);for(const[y,o]of[[13.36,0],[16.6,.8]])pane(c(6.05,y,o),c(-6.05,y,o),c(-6.05,y+.2,o),c(6.05,y+.2,o),W,i%2?[.5,.8,2]:[2,.5,.4])}
  const s=pic('cage.webp',true);s.wrapS=T.RepeatWrapping;const lg=new T.BufferGeometry;lg.setAttribute('position',new T.Float32BufferAttribute(V,3));lg.setAttribute('uv',new T.Float32BufferAttribute(Q,2));lg.setAttribute('ek',new T.Float32BufferAttribute(E,4));
  const time={value:0},lm=new T.MeshBasicMaterial({name:'board',map:s,clippingPlanes:[cut],side:T.DoubleSide});lm.forceSinglePass=true;lm.onBeforeCompile=x=>{x.uniforms.tt=time;x.vertexShader='attribute vec4 ek;varying vec3 vK;uniform float tt;\n'+x.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv.x+=ek.w*tt;vK=ek.rgb;');x.fragmentShader='varying vec3 vK;\n'+x.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.rgb*=vK;')};const board=new T.Mesh(lg,lm);board.name='Board';board.renderOrder=1;board.layers.enable(1);G.add(board);
  const gd=new T.Mesh(new T.PlaneGeometry(160,160).rotateX(-Math.PI/2),new T.MeshBasicMaterial({name:'stone',map:pic('stone.webp',true),color:new T.Color(.62,.62,.62)}));gd.name='Stone';gd.position.y=-3;gd.renderOrder=3;G.add(gd);
+ const lg2=new T.BufferGeometry;lg2.setAttribute('position',new T.Float32BufferAttribute(LV,3));lg2.setAttribute('color',new T.Float32BufferAttribute(LC,3));const mirror=new T.Mesh(lg2,new T.MeshBasicMaterial({name:'cermin',vertexColors:true,fog:false,side:T.DoubleSide,clippingPlanes:[cut]}));mirror.name='Cermin';mirror.layers.set(3);G.add(mirror);
  G.traverse(o=>{if(o.isMesh)o.frustumCulled=false});return{group:G,tick(t){time.value=t%1000}}}
