@@ -37,3 +37,5 @@ Yeak
   Muzik dan bunyi hentaman, rantai dan hayunan dihasilkan sendiri dengan kod untuk game ini.
   Suara dibina semula daripada "80 CC0 creature SFX", "80 CC0 creature SFX #2" dan "80 CC0 RPG SFX" oleh rubberduck (opengameart.org),
   melalui https://github.com/lavenderdotpet/CC0-Public-Domain-Sounds (CC0 1.0).
+
+Lagu kemenangan Shwe Tha, Mahakan, Belang dan Yeak: dijana dengan Eleven Music, ElevenLabs (elevenlabs.io).
